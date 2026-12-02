@@ -26,12 +26,24 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
-      - run: cargo doc --locked --no-deps
+      - name: fmt, clippy, docs, package
+        shell: bash
         env:
           RUSTDOCFLAGS: -D warnings
-      - run: cargo publish --dry-run --locked
+        run: |
+          set -o pipefail
+          {
+            cargo fmt --check &&
+            cargo clippy --locked --all-targets --all-features -- -D warnings &&
+            cargo doc --locked --no-deps &&
+            cargo publish --dry-run --locked
+          } 2>&1 | tee lint.log
+      - name: Surface lint failures as an annotation
+        if: failure()
+        shell: bash
+        run: |
+          msg=$(grep -E "^(error|warning)|^Diff in|-->" -A6 lint.log | head -80 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          echo "::error title=Lint failures::${msg}"
 
   test:
     name: test (${{ matrix.os }})
