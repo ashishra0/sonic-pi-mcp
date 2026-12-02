@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an engine-level capability
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This server stays engine-generic: reliable execution, diagnostics, knowledge of the installed
+        Sonic Pi, and recording. Genre or style features belong in applications built on top.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do, and what stops you today?
+    validations:
+      required: true

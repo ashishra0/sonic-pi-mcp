@@ -1,0 +1,1552 @@
+{
+ "ruby_version": "4.0.5",
+ "synths": [
+  {
+   "name": "tb303",
+   "doc": "Emulation of the classic Roland TB-303 Bass Line synthesiser. Overdrive the res (i.e. use very large values) for that classic late 80s acid sound.",
+   "introduced": "v2.0",
+   "params": [
+    {
+     "name": "note",
+     "default": 52,
+     "doc": "Note to play. Either a MIDI number or a symbol representing a note. For example: `30`, `52`, `:C`, `:C2`, `:Eb4`, or `:Ds3`",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pan",
+     "default": 0,
+     "doc": "Position of sound in stereo. With headphones on, this means how much of the sound is in the left ear, and how much is in the right ear. With a value of -1, the sound is completely in the left ear, a value of 0 puts the sound equally in both ears and a value of 1 puts the sound in the right ear. Values in between -1 and 1 move the sound accordingly.",
+     "constraints": [
+      "must be a value between -1 and 1 inclusively"
+     ],
+     "min": -1,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "attack",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "decay",
+     "default": 0,
+     "doc": "Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level).",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "sustain",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "release",
+     "default": 1,
+     "doc": "Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "attack_level",
+     "default": 1,
+     "doc": "Amplitude level reached after attack phase and immediately before decay phase",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "decay_level",
+     "default": "sustain_level",
+     "doc": "Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "sustain_level",
+     "default": 1,
+     "doc": "Amplitude level reached after decay phase and immediately before release phase.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "env_curve",
+     "default": 2,
+     "doc": "Select the shape of the curve between levels in the envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed",
+     "constraints": [
+      "must be one of the following values: [1, 2, 3, 4, 6, 7]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff",
+     "default": 120,
+     "doc": "The maximum cutoff value as a MIDI note",
+     "constraints": [
+      "must be a value less than or equal to 130"
+     ],
+     "min": null,
+     "max": 130,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff_min",
+     "default": 30,
+     "doc": "The minimum cutoff value.",
+     "constraints": [
+      "must be a value less than or equal to 130"
+     ],
+     "min": null,
+     "max": 130,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff_attack",
+     "default": "attack",
+     "doc": "Attack time for cutoff filter. Amount of time (in beats) for sound to reach full cutoff value. Default value is set to match amp envelope's attack value.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "cutoff_decay",
+     "default": "decay",
+     "doc": "Decay time for cutoff filter. Amount of time (in beats) for sound to move from full cutoff value (cutoff attack level) to the cutoff sustain level. Default value is set to match amp envelope's decay value.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "cutoff_sustain",
+     "default": "sustain",
+     "doc": "Amount of time for cutoff value to remain at sustain level in beats. Default value is set to match amp envelope's sustain value.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "cutoff_release",
+     "default": "release",
+     "doc": "Amount of time (in beats) for sound to move from cutoff sustain value to cutoff min value. Default value is set to match amp envelope's release value.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "cutoff_attack_level",
+     "default": 1,
+     "doc": "The peak cutoff (value of cutoff at peak of attack) as a value between 0 and 1 where 0 is the :cutoff_min and 1 is the :cutoff value",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff_decay_level",
+     "default": "cutoff_sustain_level",
+     "doc": "The level of cutoff after the decay phase as a value between 0 and 1 where 0 is the :cutoff_min and 1 is the :cutoff value",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff_sustain_level",
+     "default": 1,
+     "doc": "The sustain cutoff (value of cutoff at sustain time) as a value between 0 and 1 where 0 is the :cutoff_min and 1 is the :cutoff value.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "res",
+     "default": 0.9,
+     "doc": "Filter resonance as a value between 0 and 1. Large amounts of resonance (a res: near 1) can create a whistling sound around the cutoff frequency. Smaller values produce less resonance.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 1"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "wave",
+     "default": 0,
+     "doc": "Wave type - 0 saw, 1 pulse, 2 triangle. Different waves will produce different sounds.",
+     "constraints": [
+      "must be one of the following values: [0, 1, 2]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pulse_width",
+     "default": 0.5,
+     "doc": "The width of the pulse wave as a value between 0 and 1. A width of 0.5 will produce a square wave. Different values will change the timbre of the sound. Only valid if wave is type pulse.",
+     "constraints": [
+      "must be a value between 0 and 1 exclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    }
+   ]
+  },
+  {
+   "name": "prophet",
+   "doc": "Dark and swirly, this synth uses Pulse Width Modulation (PWM) to create a timbre which continually moves around. This effect is created using the pulse ugen which produces a variable width square wave. We then control the width of the pulses using a variety of LFOs - sin-osc and lf-tri in this case. We use a number of these LFO modulated pulse ugens with varying LFO type and rate (and phase in some cases) to provide the LFO with a different starting point. We then mix all these pulses together to create a thick sound and then feed it through a resonant low pass filter (rlpf). For extra bass, one of the pulses is an octave lower (half the frequency) and its LFO has a little bit of randomisation thrown into its frequency component for that extra bit of variety.\n\nSynth design adapted from:\nThe Prophet Speaks (page 2)\nSteal This Sound,  Mitchell Sigman",
+   "introduced": "v2.0",
+   "params": [
+    {
+     "name": "note",
+     "default": 52,
+     "doc": "Note to play. Either a MIDI number or a symbol representing a note. For example: `30`, `52`, `:C`, `:C2`, `:Eb4`, or `:Ds3`",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pan",
+     "default": 0,
+     "doc": "Position of sound in stereo. With headphones on, this means how much of the sound is in the left ear, and how much is in the right ear. With a value of -1, the sound is completely in the left ear, a value of 0 puts the sound equally in both ears and a value of 1 puts the sound in the right ear. Values in between -1 and 1 move the sound accordingly.",
+     "constraints": [
+      "must be a value between -1 and 1 inclusively"
+     ],
+     "min": -1,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "attack",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "decay",
+     "default": 0,
+     "doc": "Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level).",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "sustain",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "release",
+     "default": 1,
+     "doc": "Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "attack_level",
+     "default": 1,
+     "doc": "Amplitude level reached after attack phase and immediately before decay phase",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "decay_level",
+     "default": "sustain_level",
+     "doc": "Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "sustain_level",
+     "default": 1,
+     "doc": "Amplitude level reached after decay phase and immediately before release phase.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "env_curve",
+     "default": 2,
+     "doc": "Select the shape of the curve between levels in the envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed",
+     "constraints": [
+      "must be one of the following values: [1, 2, 3, 4, 6, 7]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff",
+     "default": 110,
+     "doc": "MIDI note representing the highest frequencies allowed to be present in the sound. A low value like 30 makes the sound round and dull, a high value like 100 makes the sound buzzy and crispy.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 131"
+     ],
+     "min": 0,
+     "max": 131,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "res",
+     "default": 0.7,
+     "doc": "Filter resonance as a value between 0 and 1. Large amounts of resonance (a res: near 1) can create a whistling sound around the cutoff frequency. Smaller values produce less resonance.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 1"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    }
+   ]
+  },
+  {
+   "name": "hollow",
+   "doc": "A hollow breathy sound constructed from random noise",
+   "introduced": "v2.4",
+   "params": [
+    {
+     "name": "note",
+     "default": 52,
+     "doc": "Note to play. Either a MIDI number or a symbol representing a note. For example: `30`, `52`, `:C`, `:C2`, `:Eb4`, or `:Ds3`",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pan",
+     "default": 0,
+     "doc": "Position of sound in stereo. With headphones on, this means how much of the sound is in the left ear, and how much is in the right ear. With a value of -1, the sound is completely in the left ear, a value of 0 puts the sound equally in both ears and a value of 1 puts the sound in the right ear. Values in between -1 and 1 move the sound accordingly.",
+     "constraints": [
+      "must be a value between -1 and 1 inclusively"
+     ],
+     "min": -1,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "attack",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "decay",
+     "default": 0,
+     "doc": "Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level).",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "sustain",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "release",
+     "default": 1,
+     "doc": "Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently. Full length of sound is attack + decay + sustain + release.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "attack_level",
+     "default": 1,
+     "doc": "Amplitude level reached after attack phase and immediately before decay phase",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "decay_level",
+     "default": "sustain_level",
+     "doc": "Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "sustain_level",
+     "default": 1,
+     "doc": "Amplitude level reached after decay phase and immediately before release phase.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "env_curve",
+     "default": 2,
+     "doc": "Select the shape of the curve between levels in the envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed",
+     "constraints": [
+      "must be one of the following values: [1, 2, 3, 4, 6, 7]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff",
+     "default": 90,
+     "doc": "MIDI note representing the highest frequencies allowed to be present in the sound. A low value like 30 makes the sound round and dull, a high value like 100 makes the sound buzzy and crispy.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 131"
+     ],
+     "min": 0,
+     "max": 131,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "res",
+     "default": 0.99,
+     "doc": "Filter resonance as a value between 0 and 1. Only functional if a cutoff value is specified. Large amounts of resonance (a res: near 1) can create a whistling sound around the cutoff frequency. Smaller values produce less resonance.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 1"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "noise",
+     "default": 1,
+     "doc": "Noise source. Has a subtle effect on the timbre of the sound. 0=pink noise, 1=brown noise (the default), 2=white noise, 3=clip noise and 4=grey noise",
+     "constraints": [
+      "must be one of the following values: [0, 1, 2, 3, 4]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "norm",
+     "default": 0,
+     "doc": "Normalise the audio (make quieter parts of the synth's sound louder and louder parts quieter) - this is similar to the normaliser FX. This may emphasise any clicks caused by clipping.",
+     "constraints": [
+      "must be one of the following values: [0, 1]"
+     ],
+     "min": null,
+     "max": null,
+     "slidable": false,
+     "modulatable": true,
+     "bpm_scale": false
+    }
+   ]
+  },
+  {
+   "name": "piano",
+   "doc": "A basic piano synthesiser. Note that due to the plucked nature of this synth the envelope opts such as `attack:`, `sustain:` and `release:` do not work as expected. They can only shorten the natural length of the note, not prolong it.",
+   "introduced": "v2.6",
+   "params": [
+    {
+     "name": "note",
+     "default": 52,
+     "doc": "Note to play. Either a MIDI number or a symbol representing a note. For example: `30`, `52`, 56.5, `:C`, `:C2`, `:Eb4`, or `:Ds3`.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 131"
+     ],
+     "min": 0,
+     "max": 131,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pan",
+     "default": 0,
+     "doc": "Position of sound in stereo. With headphones on, this means how much of the sound is in the left ear, and how much is in the right ear. With a value of -1, the sound is completely in the left ear, a value of 0 puts the sound equally in both ears and a value of 1 puts the sound in the right ear. Values in between -1 and 1 move the sound accordingly.",
+     "constraints": [
+      "must be a value between -1 and 1 inclusively"
+     ],
+     "min": -1,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "vel",
+     "default": 0.2,
+     "doc": "Velocity of keypress. ",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "attack",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently. With the piano synth, this opt can only have the effect of shortening the attack phase, not prolonging it.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "decay",
+     "default": 0,
+     "doc": "Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level). With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "sustain",
+     "default": 0,
+     "doc": "Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "release",
+     "default": 1,
+     "doc": "Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently. With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    },
+    {
+     "name": "attack_level",
+     "default": 1,
+     "doc": "Amplitude level reached after attack phase and immediately before decay phase",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "decay_level",
+     "default": "sustain_level",
+     "doc": "Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "sustain_level",
+     "default": 1,
+     "doc": "Amplitude level reached after decay phase and immediately before release phase.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "hard",
+     "default": 0.5,
+     "doc": "Hardness of keypress. ",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    },
+    {
+     "name": "stereo_width",
+     "default": 0,
+     "doc": "Width of the stereo effect (which makes low notes sound towards the left, high notes towards the right). 0 to 1.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": false
+    }
+   ]
+  }
+ ],
+ "fx": [
+  {
+   "name": "reverb",
+   "doc": "Make the incoming signal sound more spacious or distant as if it were played in a large room or cave. Signal may also be dampened by reducing the amplitude of the higher frequencies.",
+   "introduced": "v2.0",
+   "params": [
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "mix",
+     "default": 0.4,
+     "doc": "The amount (percentage) of FX present in the resulting sound represented as a value between 0 and 1. For example, a mix of 0 means that only the original sound is heard, a mix of 1 means that only the FX is heard (typically the default) and a mix of 0.5 means that half the original and half of the FX is heard.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_mix",
+     "default": 1,
+     "doc": "The amount (percentage) of the original signal that is fed into the internal FX system as a value between 0 and 1. With a pre_mix: of 0 the FX is completely bypassed unlike a mix: of 0 where the internal FX is still being fed the original signal but the output of the FX is ignored. The difference between the two is subtle but important and is evident when the FX has a residual component such as echo or reverb. When switching mix: from 0 to 1, the residual component of the FX's output from previous audio is present in the output signal. With pre_mix: there is no residual component of the previous audio in the output signal.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_amp",
+     "default": 1,
+     "doc": "Amplification applied to the input signal immediately before it is passed to the FX.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "room",
+     "default": 0.6,
+     "doc": "The room size - a value between 0 (no reverb) and 1 (maximum reverb).",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "damp",
+     "default": 0.5,
+     "doc": "High frequency dampening - a value between 0 (no dampening) and 1 (maximum dampening)",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    }
+   ]
+  },
+  {
+   "name": "echo",
+   "doc": "Standard echo with variable phase duration (time between echoes) and decay (length of echo fade out). If you wish to have a phase duration longer than 2s, you need to specify the longest phase duration you'd like with the arg max_phase. Be warned, echo FX with very long phases can consume a lot of memory and take longer to initialise.",
+   "introduced": "v2.0",
+   "params": [
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "mix",
+     "default": 1,
+     "doc": "The amount (percentage) of FX present in the resulting sound represented as a value between 0 and 1. For example, a mix of 0 means that only the original sound is heard, a mix of 1 means that only the FX is heard (typically the default) and a mix of 0.5 means that half the original and half of the FX is heard.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_mix",
+     "default": 1,
+     "doc": "The amount (percentage) of the original signal that is fed into the internal FX system as a value between 0 and 1. With a pre_mix: of 0 the FX is completely bypassed unlike a mix: of 0 where the internal FX is still being fed the original signal but the output of the FX is ignored. The difference between the two is subtle but important and is evident when the FX has a residual component such as echo or reverb. When switching mix: from 0 to 1, the residual component of the FX's output from previous audio is present in the output signal. With pre_mix: there is no residual component of the previous audio in the output signal.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_amp",
+     "default": 1,
+     "doc": "Amplification applied to the input signal immediately before it is passed to the FX.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "phase",
+     "default": 0.25,
+     "doc": "The time between echoes in beats.",
+     "constraints": [
+      "must be greater than zero"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": true
+    },
+    {
+     "name": "decay",
+     "default": 2,
+     "doc": "The time it takes for the echoes to fade away in beats.",
+     "constraints": [
+      "must be greater than zero"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": true
+    },
+    {
+     "name": "max_phase",
+     "default": 2,
+     "doc": "The maximum phase duration in beats.",
+     "constraints": [
+      "must be greater than zero"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": false,
+     "modulatable": false,
+     "bpm_scale": true
+    }
+   ]
+  },
+  {
+   "name": "lpf",
+   "doc": "Dampens the parts of the signal that are higher than the cutoff point (typically the crunchy fizzy harmonic overtones) and keeps the lower parts (typically the bass/mid of the sound). Choose a higher cutoff to keep more of the high frequencies/treble of the sound and a lower cutoff to make the sound more dull and only keep the bass.",
+   "introduced": "v2.0",
+   "params": [
+    {
+     "name": "amp",
+     "default": 1,
+     "doc": "The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "mix",
+     "default": 1,
+     "doc": "The amount (percentage) of FX present in the resulting sound represented as a value between 0 and 1. For example, a mix of 0 means that only the original sound is heard, a mix of 1 means that only the FX is heard (typically the default) and a mix of 0.5 means that half the original and half of the FX is heard.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_mix",
+     "default": 1,
+     "doc": "The amount (percentage) of the original signal that is fed into the internal FX system as a value between 0 and 1. With a pre_mix: of 0 the FX is completely bypassed unlike a mix: of 0 where the internal FX is still being fed the original signal but the output of the FX is ignored. The difference between the two is subtle but important and is evident when the FX has a residual component such as echo or reverb. When switching mix: from 0 to 1, the residual component of the FX's output from previous audio is present in the output signal. With pre_mix: there is no residual component of the previous audio in the output signal.",
+     "constraints": [
+      "must be a value between 0 and 1 inclusively"
+     ],
+     "min": 0,
+     "max": 1,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "pre_amp",
+     "default": 1,
+     "doc": "Amplification applied to the input signal immediately before it is passed to the FX.",
+     "constraints": [
+      "must be zero or greater"
+     ],
+     "min": 0,
+     "max": null,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    },
+    {
+     "name": "cutoff",
+     "default": 100,
+     "doc": "MIDI note representing the highest frequencies allowed to be present in the sound. A low value like 30 makes the sound round and dull, a high value like 100 makes the sound buzzy and crispy.",
+     "constraints": [
+      "must be zero or greater",
+      "must be a value less than 131"
+     ],
+     "min": 0,
+     "max": 131,
+     "slidable": true,
+     "modulatable": true,
+     "bpm_scale": false
+    }
+   ]
+  }
+ ],
+ "sample_groups": [
+  {
+   "name": "drum",
+   "desc": "Drum Sounds",
+   "samples": [
+    "drum_heavy_kick",
+    "drum_tom_mid_soft",
+    "drum_tom_mid_hard",
+    "drum_tom_lo_soft",
+    "drum_tom_lo_hard",
+    "drum_tom_hi_soft"
+   ]
+  },
+  {
+   "name": "bass",
+   "desc": "Bass Sounds",
+   "samples": [
+    "bass_hit_c",
+    "bass_hard_c",
+    "bass_thick_c",
+    "bass_drop_c",
+    "bass_woodsy_c",
+    "bass_voxy_c"
+   ]
+  },
+  {
+   "name": "loop",
+   "desc": "Sounds for Looping",
+   "samples": [
+    "loop_industrial",
+    "loop_compus",
+    "loop_amen",
+    "loop_amen_full",
+    "loop_garzul",
+    "loop_mika"
+   ]
+  }
+ ],
+ "scales": {
+  "major": [
+   2,
+   2,
+   1,
+   2,
+   2,
+   2,
+   1
+  ],
+  "minor": [
+   2,
+   1,
+   2,
+   2,
+   1,
+   2,
+   2
+  ],
+  "minor_pentatonic": [
+   3,
+   2,
+   2,
+   3,
+   2
+  ],
+  "dorian": [
+   2,
+   1,
+   2,
+   2,
+   2,
+   1,
+   2
+  ]
+ },
+ "chords": {
+  "major": [
+   0,
+   4,
+   7
+  ],
+  "minor": [
+   0,
+   3,
+   7
+  ],
+  "m7": [
+   0,
+   3,
+   7,
+   10
+  ],
+  "major7": [
+   0,
+   4,
+   7,
+   11
+  ],
+  "dom7": [
+   0,
+   4,
+   7,
+   10
+  ]
+ },
+ "functions": [
+  {
+   "name": "scale",
+   "summary": "Create scale",
+   "doc": "Creates a ring of MIDI note numbers when given a tonic note and a scale name. Also takes an optional `num_octaves:` parameter (octave `1` is the default). If only passed the scale name, the tonic defaults to 0. See examples.",
+   "introduced": "v2.0",
+   "accepts_block": false,
+   "args": [
+    [
+     "tonic",
+     "symbol"
+    ],
+    [
+     "name",
+     "symbol"
+    ]
+   ],
+   "opts": {
+    "num_octaves": "The number of octaves you'd like the scale to consist of. More octaves means a larger scale. Default is 1."
+   },
+   "examples": [
+    "\nputs (scale :C, :major) # returns the following ring of MIDI note numbers: (ring 60, 62, 64, 65, 67, 69, 71, 72)",
+    "# anywhere you can use a list or ring of notes, you can also use scale\nplay_pattern (scale :C, :major)",
+    "# you can use the :num_octaves parameter to get more notes\nplay_pattern (scale :C, :major, num_octaves: 2)",
+    "# Scales can start with any note:\nputs (scale 50, :minor) #=> (ring 50, 52, 53, 55, 57, 58, 60, 62)\nputs (scale 50.1, :minor) #=> (ring 50.1, 52.1, 53.1, 55.1, 57.1, 58.1, 60.1, 62.1)\nputs (scale :minor) #=> (ring 0, 2, 3, 5, 7, 8, 10, 12)",
+    " # scales are also rings\nlive_loop :scale_player do\n  play (scale :Eb3, :super_locrian).tick, release: 0.1\n  sleep 0.125\nend",
+    " # scales starting with 0 are useful in combination with sample's rpitch:\nlive_loop :scaled_sample do\n  sample :bass_trance_c, rpitch: (scale 0, :minor).tick\n  sleep 1\nend",
+    "# Sonic Pi supports a large range of scales:\n\n(scale :C, :diatonic)\n(scale :C, :ionian)\n(scale :C, :major)\n(scale :C, :dorian)\n(scale :C, :phrygian)\n(scale :C, :lydian)\n(scale :C, :mixolydian)\n(scale :C, :aeolian)\n(scale :C, :minor)\n(scale :C, :locrian)\n(scale :C, :hex_major6)\n(scale :C, :hex_dorian)\n(scale :C, :hex_phrygian)\n(scale :C, :hex_major7)\n(scale :C, :hex_sus)\n(scale :C, :hex_aeolian)\n(scale :C, :minor_pentatonic)\n(scale :C, :yu)\n(scale :C, :major_pentatonic)\n(scale :C, :gong)\n(scale :C, :egyptian)\n(scale :C, :shang)\n(scale :C, :jiao)\n(scale :C, :zhi)\n(scale :C, :ritusen)\n(scale :C, :whole_tone)\n(scale :C, :whole)\n(scale :C, :chromatic)\n(scale :C, :harmonic_minor)\n(scale :C, :melodic_minor_asc)\n(scale :C, :hungarian_minor)\n(scale :C, :octatonic)\n(scale :C, :messiaen1)\n(scale :C, :messiaen2)\n(scale :C, :messiaen3)\n(scale :C, :messiaen4)\n(scale :C, :messiaen5)\n(scale :C, :messiaen6)\n(scale :C, :messiaen7)\n(scale :C, :super_locrian)\n(scale :C, :hirajoshi)\n(scale :C, :kumoi)\n(scale :C, :neapolitan_major)\n(scale :C, :bartok)\n(scale :C, :bhairav)\n(scale :C, :locrian_major)\n(scale :C, :ahirbhairav)\n(scale :C, :enigmatic)\n(scale :C, :neapolitan_minor)\n(scale :C, :pelog)\n(scale :C, :augmented2)\n(scale :C, :scriabin)\n(scale :C, :harmonic_major)\n(scale :C, :melodic_minor_desc)\n(scale :C, :romanian_minor)\n(scale :C, :hindu)\n(scale :C, :iwato)\n(scale :C, :melodic_minor)\n(scale :C, :diminished2)\n(scale :C, :marva)\n(scale :C, :melodic_major)\n(scale :C, :indian)\n(scale :C, :spanish)\n(scale :C, :prometheus)\n(scale :C, :diminished)\n(scale :C, :todi)\n(scale :C, :leading_whole)\n(scale :C, :augmented)\n(scale :C, :purvi)\n(scale :C, :chinese)\n(scale :C, :lydian_minor)\n(scale :C, :blues_major)\n(scale :C, :blues_minor)\n(scale :C, :cargah)\n(scale :C, :buselik)\n(scale :C, :buselik_2)\n(scale :C, :kurdi)\n(scale :C, :rast)\n(scale :C, :acemli_rast)\n(scale :C, :ussak)\n(scale :C, :bayati)\n(scale :C, :bayati_2)\n(scale :C, :isfahan)\n(scale :C, :isfahan_2)\n(scale :C, :hicaz_humayun)\n(scale :C, :hicaz_humayun_2)\n(scale :C, :hicaz)\n(scale :C, :hicaz_2)\n(scale :C, :uzzal)\n(scale :C, :uzzal_2)\n(scale :C, :zirguleli_hicaz)\n(scale :C, :zirguleli_hicaz_2)\n(scale :C, :huseyni)\n(scale :C, :huseyni_2)\n(scale :C, :muhayyer)\n(scale :C, :gulizar)\n(scale :C, :neva)\n(scale :C, :neva_2)\n(scale :C, :tahir)\n(scale :C, :tahir_2)\n(scale :C, :karcigar)\n(scale :C, :suznak)\n(scale :C, :suznak_2)\n(scale :C, :mahur)\n(scale :C, :acem_asiran)\n(scale :C, :nihavend)\n(scale :C, :nihavend_2)\n(scale :C, :sultani_yegah)\n(scale :C, :sultani_yegah_2)\n(scale :C, :kurdili_hicazkar)\n(scale :C, :kurdili_hicazkar_2)\n(scale :C, :kurdili_hicazkar_3)\n(scale :C, :kurdili_hicazkar_4)\n(scale :C, :kurdili_hicazkar_5)\n(scale :C, :zirguleli_suznak)\n(scale :C, :zirguleli_suznak_2)\n(scale :C, :zirguleli_suznak_3)\n(scale :C, :hicazkar)\n(scale :C, :hicazkar_2)\n(scale :C, :evcara)\n(scale :C, :evcara_2)\n(scale :C, :evcara_3)\n(scale :C, :evcara_4)\n(scale :C, :suzidil)\n(scale :C, :suzidil_2)\n(scale :C, :sedaraban)\n(scale :C, :sedaraban_2)\n(scale :C, :segah)\n(scale :C, :segah_2)\n(scale :C, :huzzam)\n(scale :C, :huzzam_2)\n(scale :C, :bayati_araban)\n(scale :C, :acem_kurdi)\n(scale :C, :sehnaz)\n(scale :C, :sehnaz_2)\n(scale :C, :sehnaz_3)\n(scale :C, :sehnaz_4)\n(scale :C, :saba)\n(scale :C, :dugah)\n(scale :C, :dugah_2)\n(scale :C, :evic)\n(scale :C, :evic_2)\n(scale :C, :bestenigar)\n(scale :C, :ferahnak)\n(scale :C, :sevkefza)\n(scale :C, :sevkefza_2)\n(scale :C, :sevkefza_3)\n(scale :C, :ferahfeza)\n(scale :C, :ferahfeza_2)\n(scale :C, :yegah)\n(scale :C, :yegah_2)\n"
+   ]
+  },
+  {
+   "name": "chord",
+   "summary": "Create chord",
+   "doc": "Creates an immutable ring of Midi note numbers when given a tonic note and a chord type. If only passed a chord type, will default the tonic to 0. See examples.",
+   "introduced": "v2.0",
+   "accepts_block": false,
+   "args": [
+    [
+     "tonic",
+     "symbol"
+    ],
+    [
+     "name",
+     "symbol"
+    ]
+   ],
+   "opts": {
+    "invert": "Apply the specified num inversions to chord. See the fn `chord_invert`.",
+    "num_octaves": "Create an arpeggio of the chord over n octaves"
+   },
+   "examples": [
+    "\nputs (chord :e, :minor) # returns a ring of midi notes - (ring 64, 67, 71)\n",
+    "# Play all the notes together\nplay (chord :e, :minor)",
+    "\n# Chord inversions (see the fn chord_invert)\nplay (chord :e3, :minor, invert: 0) # Play the basic :e3, :minor chord - (ring 52, 55, 59)\nplay (chord :e3, :minor, invert: 1) # Play the first inversion of :e3, :minor - (ring 55, 59, 64)\nplay (chord :e3, :minor, invert: 2) # Play the second inversion of :e3, :minor - (ring 59, 64, 67)\n",
+    "# You can create a chord without a tonic:\nputs (chord :minor) #=> (ring 0, 3, 7)",
+    "# chords are great for arpeggiators\nlive_loop :arp do\n  play chord(:e, :minor, num_octaves: 2).tick, release: 0.1\n  sleep 0.125\nend",
+    "# Sonic Pi supports a large range of chords\n # Notice that the more exotic ones have to be surrounded by ' quotes\n(chord :C, '1')\n(chord :C, '5')\n(chord :C, '+5')\n(chord :C, 'm+5')\n(chord :C, :sus2)\n(chord :C, :sus4)\n(chord :C, '6')\n(chord :C, :m6)\n(chord :C, '7sus2')\n(chord :C, '7sus4')\n(chord :C, '7-5')\n(chord :C, 'm7-5')\n(chord :C, '7+5')\n(chord :C, 'm7+5')\n(chord :C, '9')\n(chord :C, :m9)\n(chord :C, 'm7+9')\n(chord :C, :maj9)\n(chord :C, '9sus4')\n(chord :C, '6*9')\n(chord :C, 'm6*9')\n(chord :C, '7-9')\n(chord :C, 'm7-9')\n(chord :C, '7-10')\n(chord :C, '9+5')\n(chord :C, 'm9+5')\n(chord :C, '7+5-9')\n(chord :C, 'm7+5-9')\n(chord :C, '11')\n(chord :C, :m11)\n(chord :C, :maj11)\n(chord :C, '11+')\n(chord :C, 'm11+')\n(chord :C, '13')\n(chord :C, :m13)\n(chord :C, :add2)\n(chord :C, :add4)\n(chord :C, :add9)\n(chord :C, :add11)\n(chord :C, :add13)\n(chord :C, :madd2)\n(chord :C, :madd4)\n(chord :C, :madd9)\n(chord :C, :madd11)\n(chord :C, :madd13)\n(chord :C, :major)\n(chord :C, :M)\n(chord :C, :minor)\n(chord :C, :m)\n(chord :C, :major7)\n(chord :C, :dom7)\n(chord :C, '7')\n(chord :C, :M7)\n(chord :C, :minor7)\n(chord :C, :m7)\n(chord :C, :augmented)\n(chord :C, :a)\n(chord :C, :diminished)\n(chord :C, :dim)\n(chord :C, :i)\n(chord :C, :diminished7)\n(chord :C, :dim7)\n(chord :C, :i7)\n"
+   ]
+  },
+  {
+   "name": "use_synth",
+   "summary": "Switch current synth",
+   "doc": "Switch the current synth to `synth_name`. Affects all further calls to `play`. See `with_synth` for changing the current synth only for a specific `do`/`end` block.",
+   "introduced": "v2.0",
+   "accepts_block": false,
+   "args": [
+    [
+     "synth_name",
+     "symbol"
+    ]
+   ],
+   "opts": {},
+   "examples": [
+    "\nplay 50 # Plays with default synth\nuse_synth :mod_sine\nplay 50 # Plays with mod_sine synth"
+   ]
+  },
+  {
+   "name": "play",
+   "summary": "Play current synth",
+   "doc": "Play note with current synth. Accepts a set of standard options which include control of an amplitude envelope with `attack:`, `decay:`, `sustain:` and `release:` phases. These phases are triggered in order, so the duration of the sound is attack + decay + sustain + release times. The duration of the sound does not affect any other notes. Code continues executing whilst the sound is playing through its envelope phases.\n\nIf `duration:` is supplied and `sustain:` isn't, it causes `sustain:` to be set so that all four phases add up to the duration.\n\nAccepts optional args for modification of the synth being played. See each synth's documentation for synth-specific opts. See `use_synth` and `with_synth` for changing the current synth.\n\nIf note is `nil`, `:r` or `:rest`, play is ignored and treated as a rest. Also, if the `on:` opt is specified and returns `false`, or `nil` then play is similarly ignored and treated as a rest.\n\nNote that the default opts listed are only a guide to the most common opts across all the synths. Not all synths support all the default opts and each synth typically supports many more opts specific to that synth. For example, the `:tb303` synth supports 45 unique opts. For a full list of a synth's opts see its documentation in the Help system.\n    ",
+   "introduced": "v2.0",
+   "accepts_block": true,
+   "args": [
+    [
+     "note",
+     "symbol_or_number"
+    ]
+   ],
+   "opts": {
+    "amp": "The amplitude of the note",
+    "amp_slide": "The duration in beats for amplitude changes to take place",
+    "pan": "The stereo position of the sound. -1 is left, 0 is in the middle and 1 is on the right. You may use a value in between -1 and 1 such as 0.25",
+    "pan_slide": "The duration in beats for the pan value to change",
+    "attack": "Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently.",
+    "decay": "Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level).",
+    "sustain": "Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. Full length of sound is attack + decay + sustain + release.",
+    "release": "Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently.",
+    "attack_level": "Amplitude level reached after attack phase and immediately before decay phase",
+    "decay_level": "Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set",
+    "sustain_level": "Amplitude level reached after decay phase and immediately before release phase.",
+    "env_curve": "Select the shape of the curve between levels in the envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed",
+    "slide": "Default slide time in beats for all slide opts. Individually specified slide opts will override this value",
+    "pitch": "Pitch adjustment in semitones. 1 is up a semitone, 12 is up an octave, -12 is down an octave etc.  Decimal numbers can be used for fine tuning.",
+    "on": "If specified and false/nil/0 will stop the synth from being played. Ensures all opts are evaluated."
+   },
+   "examples": [
+    "\nplay 50 # Plays note 50 on the current synth",
+    "play 50, attack: 1 # Plays note 50 with a fade-in time of 1s",
+    "play 62, pan: -1, release: 3 # Play note 62 in the left ear with a fade-out time of 3s.",
+    " # controlling a synth synchronously\ns = play :e3, release: 4\nsleep 1\ncontrol s, note: :e5\nsleep 0.5\nuse_synth :dsaw\nplay :e3   # This is triggered after 1.5s from start",
+    " # Controlling a synth asynchronously\nplay :e3, release: 4 do |s|\n  sleep 1                                               # This block is run in an implicit in_thread\n  control s, note: :e5                                  # and therefore is asynchronous\nend\n\nsleep 0.5\nuse_synth :dsaw\nplay :e3 # This is triggered after 0.5s from start"
+   ]
+  },
+  {
+   "name": "with_fx",
+   "summary": "Use Studio FX",
+   "doc": "This applies the named effect (FX) to everything within a given `do`/`end` block. Effects may take extra parameters to modify their behaviour. See FX help for parameter details.\n\nFor advanced control, it is also possible to modify the parameters of an effect within the body of the block. If you define the block with a single argument, the argument becomes a reference to the current effect and can be used to control its parameters (see examples).",
+   "introduced": "v2.0",
+   "accepts_block": true,
+   "args": [
+    [
+     "fx_name",
+     "symbol"
+    ]
+   ],
+   "opts": {
+    "reps": "Number of times to repeat the block in an iteration.",
+    "kill_delay": "Amount of time to wait after all synths triggered by the block have completed before stopping and freeing the effect synthesiser."
+   },
+   "examples": [
+    "\n# Basic usage\nwith_fx :distortion do # Use the distortion effect with default parameters\n  play 50 # => plays note 50 with distortion\n  sleep 1\n  sample :loop_amen # => plays the loop_amen sample with distortion too\nend",
+    "# Specify effect parameters\nwith_fx :level, amp: 0.3 do # Use the level effect with the amp parameter set to 0.3\n  play 50\n  sleep 1\n  sample :loop_amen\nend",
+    "\n# Controlling the effect parameters within the block\nwith_fx :reverb, mix: 0.1 do |fx|\n  # here we set the reverb level quite low to start with (0.1)\n  # and we can change it later by using the 'fx' reference we've set up\n\n  play 60 # plays note 60 with a little bit of reverb\n  sleep 2\n\n  control fx, mix: 0.5 # change the parameters of the effect to add more reverb\n  play 60 # again note 60 but with more reverb\n  sleep 2\n\n  control fx, mix: 1 # change the parameters of the effect to add more reverb\n  play 60 # plays note 60 with loads of reverb\n  sleep 2\nend",
+    "\n# Repeat the block 16 times internally\nwith_fx :reverb, reps: 16 do\n  play (scale :e3, :minor_pentatonic), release: 0.1\n  sleep 0.125\nend\n\n# The above is a shorthand for this:\nwith_fx :reverb do\n  16.times do\n    play (scale :e3, :minor_pentatonic), release: 0.1\n    sleep 0.125\n  end\nend\n"
+   ]
+  },
+  {
+   "name": "sample",
+   "summary": "Trigger sample",
+   "doc": "Play back a recorded sound file (sample). Sonic Pi comes with lots of great samples included (see the section under help) but you can also load and play `.wav`, `.wave`, `.aif`, `.aiff`, `.ogg`, `.oga`, `.flac` or `.mp3` files from anywhere on your computer too. To play a built-in sample use the corresponding keyword such as `sample :bd_haus`. To play any file on your computer use a full path such as `sample \"/path/to/sample.wav\"`.\n\nThere are many opts for manipulating the playback. For example, the `rate:` opt affects both the speed and the pitch of the playback. To control the rate of the sample in a pitch-meaningful way take a look at the `rpitch:` opt.\n\nThe sampler synth has three separate envelopes - one for amplitude, one for a low pass filter and another for a high pass filter. These work very similar to the standard synth envelopes except for two major differences. Firstly, the envelope times do not stretch or shrink to match the BPM. Secondly, the sustain time by default stretches to make the envelope fit the length of the sample. This is explained in detail in the tutorial.\n\nAs a shorthand you may set `duration:` instead of `sustain:` (just as with `play`). This sets the *total* length of the amplitude envelope (`attack:` + `decay:` + `sustain:` + `release:`), so `duration:` picks the `sustain:` for you. Note that this can only ever make a sample play for *less* than its natural length: if the requested duration is longer than the sample, the sample simply plays through to its natural end (there is no silent padding, and any `release:` scheduled beyond that point is not heard). To make a sample last for a specific number of beats by changing its speed instead, use `beat_stretch:`.\n\nSamples are loaded on-the-fly when first requested (and subsequently remembered). If the sample loading process takes longer than the schedule ahead time, the sample trigger will be skipped rather than be played late and out of time. To avoid this you may preload any samples you wish to work with using `load_sample` or `load_samples`.\n\nIt is possible to set the `start:` and `finish:` positions within the sample to play only a sub-section of it. These values can be automatically chosen based on an onset detection algorithm which will essentially isolate each individual drum or synth hit in the sample and let you access each one by an integer index (floats will be rounded to the nearest integer value). See the `onset:` docstring and examples for more information.\n\nFinally, the sampler supports a powerful filtering system to make it easier to work with large folders of samples. The filter commands must be used before the first standard opt. There are six kinds of filter parameters you may use:\n\n1. Folder strings - `\"/foo/bar\"` - which will add all samples within the folder to the set of candidates.\n2. Recursive folder strings - `\"/foo/bar/**\"` - Folder strings ending with `**` will add all samples contained within all subfolders (searched recursively).\n3. Sample strings - `\"/path/to/sample.wav\"` - which will add the specific sample to the set of candidates.\n4. Other strings - `\"foobar\"` - which will filter the candidates based on whether the filename contains the string.\n5. Regular expressions - `/b[aA]z.*/` - which will filter the candidates based on whether the regular expression matches the filename.\n6. Keywords - `:quux` - will filter the candidates based on whether the keyword is a direct match of the filename (without extension).\n7. Numbers - `0` - will select the candidate with that index (wrapping round like a ring if necessary).\n8. Lists of the above - `[\"/foo/bar\", \"baz\", /0-9.*/]` - will recurse down and work through the internal filter parameters as if they were in the top level.\n9. Lambdas - `lambda {|s| [s.choose] }` - the ultimate power tool for filters. Allows you to create a custom fn which receives a list of candidates as an arg and which should return a new list of candidates (this may be smaller, larger, re-ordered it's up to you).\n\nBy combining commands which add to the candidates and then filtering those candidates it is possible to work with folders full of samples in very powerful ways. Note that the specific ordering of filter parameters is irrelevant with the exception of the numbers - in which case the last number is the index. All the candidates will be gathered first before the filters are applied.\n",
+   "introduced": "v2.0",
+   "accepts_block": true,
+   "args": [
+    [
+     "name_or_path",
+     "symbol_or_string"
+    ]
+   ],
+   "opts": {
+    "rate": "Rate with which to play back the sample. Higher rates mean an increase in pitch and a decrease in duration. Default is 1.",
+    "beat_stretch": "Stretch (or shrink) the sample to last for exactly the specified number of beats. Please note - this does *not* keep the pitch constant and is essentially the same as modifying the rate directly.",
+    "pitch_stretch": "Stretch (or shrink) the sample to last for exactly the specified number of beats. This attempts to keep the pitch constant using the `pitch:` opt. Note, it's very likely you'll need to experiment with the `window_size:`, `pitch_dis:` and `time_dis:` opts depending on the sample and the amount you'd like to stretch/shrink from original size.",
+    "attack": "Time to reach full volume. Default is 0.",
+    "sustain": "Time to stay at full volume. Default is to stretch to length of sample (minus attack and release times).",
+    "duration": "Total length of the amplitude envelope (attack + decay + sustain + release), used to set `sustain:` automatically. Can only shorten a sample, never lengthen it (a longer duration than the sample just plays the whole sample). See `beat_stretch:` to change a sample's length by altering its speed.",
+    "release": "Time (from the end of the sample) to go from full amplitude to 0. Default is 0.",
+    "start": "Position in sample as a fraction between 0 and 1 to start playback. Default is 0.",
+    "finish": "Position in sample as a fraction between 0 and 1 to end playback. Default is 1.",
+    "pan": "Stereo position of audio. -1 is left ear only, 1 is right ear only, and values in between position the sound accordingly. Default is 0.",
+    "amp": "Amplitude of playback.",
+    "pre_amp": "Amplitude multiplier which takes place immediately before any internal FX such as the low pass filter, compressor or pitch modification. Use this opt if you want to overload the compressor.",
+    "onset": "Analyse the sample with an onset detection algorithm and automatically set or override the `start:` and `finish:` opts to play the nth onset only. Allows you to treat a rhythm sample as a palette of individual drum/synth hits. If `start:` or `finish:` opts are used in addition to `onset:` then they will work within the onset rather than the whole sample. Floats are rounded to the nearest whole number.",
+    "on": "If specified and false/nil/0 will stop the sample from being played. Ensures all opts are evaluated.",
+    "slice": "Divides the sample duration evenly into `num_slices:` sections (defaults to 16) and set the `start:` and `finish:` opts to play the nth slice only. If `start:` or `finish:` opts are used in addition to `slice:` then they will work within the slice rather than the whole sample. Use the envelope opts to remove any clicks introduced if the slice boundary is in the middle of a sound. Also consider `onset:` as an alternative to `slice:`. If `onset:` is also used then the slices will be within the onset rather than the whole sample. Floats are rounded to the nearest whole number.",
+    "num_slices": "Number of slices to divide the sample into when using the `slice:` opt. Defaults to 16. Floats are rounded to the nearest whole number.",
+    "norm": "Normalise the audio (make quieter parts of the sample louder and louder parts quieter) - this is similar to the normaliser FX. This may emphasise any clicks caused by clipping.",
+    "lpf": "Cutoff value of the built-in low pass filter (lpf) in MIDI notes. Unless specified, the lpf is *not* added to the signal chain.",
+    "lpf_init_level": "The initial low pass filter envelope value as a MIDI note. This envelope is bypassed if no lpf env opts are specified. Default value is to match the `lpf_min:` opt.",
+    "lpf_attack_level": "The peak lpf cutoff (value of cutoff at peak of attack) as a MIDI note. Default value is to match the `lpf_decay_level:` opt.",
+    "lpf_decay_level": "The level of lpf cutoff after the decay phase as a MIDI note. Default value is to match the `lpf_sustain_level:` opt.",
+    "lpf_sustain_level": "The sustain cutoff (value of lpf cutoff at sustain time) as a MIDI note. Default value is to match the `lpf_release_level:` opt.",
+    "lpf_release_level": "The final value of the low pass filter envelope as a MIDI note. This envelope is bypassed if no lpf env opts are specified. Default value is to match the `lpf:` opt.",
+    "lpf_attack": "Attack time for lpf cutoff filter. Amount of time (in beats) for sound to reach full cutoff value. Default value is set to match amp envelope's attack value.",
+    "lpf_decay": "Decay time for lpf cutoff filter. Amount of time (in beats) for sound to move from full cutoff value (cutoff attack level) to the cutoff sustain level. Default value is set to match amp envelope's decay value.",
+    "lpf_sustain": "Amount of time for lpf cutoff value to remain at sustain level in beats. When -1 (the default) will auto-stretch.",
+    "lpf_release": "Amount of time (in beats) for sound to move from lpf cutoff sustain value to lpf cutoff min value. Default value is set to match amp envelope's release value.",
+    "lpf_min": "Starting value of the lpf cutoff envelope. Default is 30.",
+    "lpf_env_curve": "Select the shape of the curve between levels in the lpf cutoff envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed.",
+    "hpf": "Cutoff value of the built-in high pass filter (hpf) in MIDI notes. Unless specified, the hpf is *not* added to the signal chain.",
+    "hpf_init_level": "The initial high pass filter envelope value as a MIDI note. This envelope is bypassed if no hpf env opts are specified. Default value is set to 130.",
+    "hpf_attack_level": "The peak hpf cutoff (value of cutoff at peak of attack) as a MIDI note. Default value is to match the `hpf_decay_level:` opt.",
+    "hpf_decay_level": "The level of hpf cutoff after the decay phase as a MIDI note. Default value is to match the `hpf_sustain_level:` opt.",
+    "hpf_sustain_level": "The sustain cutoff (value of hpf cutoff at sustain time) as a MIDI note. Default value is to match the `hpf_release_level:` opt.",
+    "hpf_release_level": "The sustain hpf cutoff (value of hpf cutoff at sustain time) as a MIDI note. Default value is to match the `hpf:` opt.",
+    "hpf_attack": "Attack time for hpf cutoff filter. Amount of time (in beats) for sound to reach full cutoff value. Default value is set to match amp envelope's attack value.",
+    "hpf_decay": "Decay time for hpf cutoff filter. Amount of time (in beats) for sound to move from full cutoff value (cutoff attack level) to the cutoff sustain level. Default value is set to match amp envelope's decay value.",
+    "hpf_sustain": "Amount of time for hpf cutoff value to remain at sustain level in beats. When -1 (the default) will auto-stretch.",
+    "hpf_release": "Amount of time (in beats) for sound to move from hpf cutoff sustain value to hpf cutoff min value. Default value is set to match amp envelope's release value.",
+    "hpf_env_curve": "Select the shape of the curve between levels in the hpf cutoff envelope. 1=linear, 2=exponential, 3=sine, 4=welch, 6=squared, 7=cubed.",
+    "hpf_max": "Maximum value of the high pass filter envelope. Default is 200.",
+    "rpitch": "Rate modified pitch. Multiplies the rate by the appropriate ratio to shift up or down the specified amount in MIDI notes. Please note - this does *not* keep the duration and rhythmical rate constant and is essentially the same as modifying the rate directly.",
+    "pitch": "Pitch adjustment in semitones. 1 is up a semitone, 12 is up an octave, -12 is down an octave etc. Maximum upper limit of 24 (up 2 octaves). Lower limit of -72 (down 6 octaves). Decimal numbers can be used for fine tuning.",
+    "window_size": "Pitch shift-specific opt - only honoured if the `pitch:` opt is used. Pitch shift works by chopping the input into tiny slices, then playing these slices at a higher or lower rate. If we make the slices small enough and overlap them, it sounds like the original sound with the pitch changed. The window_size is the length of the slices and is measured in seconds. It needs to be around 0.2 (200ms) or greater for pitched sounds like guitar or bass, and needs to be around 0.02 (20ms) or lower for percussive sounds like drum loops. You can experiment with this to get the best sound for your input.",
+    "pitch_dis": "Pitch shift-specific opt - only honoured if the `pitch:` opt is used. Pitch dispersion - how much random variation in pitch to add. Using a low value like 0.001 can help to \"soften up\" the metallic sounds, especially on drum loops. To be really technical, pitch_dispersion is the maximum random deviation of the pitch from the pitch ratio (which is set by the `pitch:` opt).",
+    "time_dis": "Pitch shift-specific opt - only honoured if the `pitch:` opt is used. Time dispersion - how much random delay before playing each grain (measured in seconds). Again, low values here like 0.001 can help to soften up metallic sounds introduced by the effect. Large values are also fun as they can make soundscapes and textures from the input, although you will most likely lose the rhythm of the original. NB - This won't have an effect if it's larger than window_size.",
+    "compress": "Enable the compressor. This sits at the end of the internal FX chain immediately before the `amp:` opt. Therefore to drive the compressor use the `pre_amp:` opt which will amplify the signal before it hits any internal FX. The compressor compresses the dynamic range of the incoming signal. Equivalent to automatically turning the amp down when the signal gets too loud and then back up again when it's quiet. Useful for ensuring the containing signal doesn't overwhelm other aspects of the sound. Also a general purpose hard-knee dynamic range processor which can be tuned via the opts to both expand and compress the signal.",
+    "threshold": "Threshold value determining the break point between slope_below and slope_above. Only valid if the compressor is enabled by turning on the `compress:` opt.",
+    "slope_below": "Slope of the amplitude curve below the threshold. A value of 1 means that the output of signals with amplitude below the threshold will be unaffected. Greater values will magnify and smaller values will attenuate the signal. Only valid if the compressor is enabled by turning on the `compress:` opt.",
+    "slope_above": "Slope of the amplitude curve above the threshold. A value of 1 means that the output of signals with amplitude above the threshold will be unaffected. Greater values will magnify and smaller values will attenuate the signal. Only valid if the compressor is enabled by turning on the `compress:` opt.",
+    "clamp_time": "Time taken for the amplitude adjustments to kick in fully (in seconds). This is usually pretty small (not much more than 10 milliseconds). Also known as the time of the attack phase. Only valid if the compressor is enabled by turning on the `compress:` opt.",
+    "relax_time": "Time taken for the amplitude adjustments to be released. Usually a little longer than clamp_time. If both times are too short, you can get some (possibly unwanted) artefacts. Also known as the time of the release phase. Only valid if the compressor is enabled by turning on the `compress:` opt.",
+    "slide": "Default slide time in beats for all slide opts. Individually specified slide opts will override this value.",
+    "path": "Path of the sample to play. Typically this opt is rarely used instead of the more powerful source/filter system. However it can be useful when working with pre-made opt maps."
+   },
+   "examples": [
+    "\n# Play a built-in sample\nsample :loop_amen # Plays the Amen break",
+    "\n# Play two samples at the same time\n# with incredible timing accuracy\nsample :loop_amen\nsample :ambi_lunar_land # Note, for timing guarantees select the pref:\n                        #   Studio -> Synths and FX -> Enforce timing guarantees",
+    "\n# Create a simple repeating bass drum\nlive_loop :bass do\n  sample :bd_haus\n  sleep 0.5\nend",
+    "\n# Create a more complex rhythm with multiple live loops:\nlive_loop :rhythm do\n  sample :tabla_ghe3 if (spread 5, 7).tick\n  sleep 0.125\nend\nlive_loop :bd, sync: :rhythm do\n  sample :bd_haus, lpf: 90, amp: 2\n  sleep 0.5\nend",
+    "\n# Change the playback speed of the sample using rate:\nsample :loop_amen, rate: 0.5 # Play the Amen break at half speed\n                             # for old school hip-hop",
+    "\n# Speed things up\nsample :loop_amen, rate: 1.5 # Play the Amen break at 1.5x speed\n                             # for a jungle/gabba sound",
+    "\n# Go backwards\nsample :loop_amen, rate: -1 # Negative rates play the sample backwards",
+    "\n# Fast rewind\nsample :loop_amen, rate: -3 # Play backwards at 3x speed for a fast rewind effect",
+    "\n# Start mid sample\nsample :loop_amen, start: 0.5 # Start playback half way through",
+    "\n# Finish mid sample\nsample :loop_amen, finish: 0.5 # Finish playback half way through",
+    "\n# Play part of a sample\nsample :loop_amen, start: 0.125, finish: 0.25 # Play the second eighth of the sample",
+    "\n# Finishing before the start plays backwards\nsample :loop_amen, start: 0.25, finish: 0.125 # Play the second eighth of the sample backwards",
+    "\n# Play a section of a sample at quarter speed backwards\nsample :loop_amen, start: 0.125, finish: 0.25, rate: -0.25 # Play the second eighth of the\n                                                           # amen break backwards at a\n                                                           # quarter speed",
+    "\n# Control a sample synchronously\ns = sample :loop_amen, lpf: 70\nsleep 0.5\ncontrol s, lpf: 130\nsleep 0.5\nsynth :dsaw, note: :e3 # This is triggered 1s from start",
+    " # Controlling a sample asynchronously\nsample :loop_amen, lpf: 70 do |s|\n  sleep 1                                # This block is run in an implicit in_thread\n  control s, lpf: 130                    # and therefore is asynchronous\nend\nsleep 0.5\nsynth :dsaw, note: :e3 # This is triggered 0.5s from start",
+    "\n# Play with slices\nsample :loop_garzul, slice: 0      # => play the first 16th of the sample\nsleep 0.5\n4.times do\n  sample :loop_garzul, slice: 1    # => play the second 16th of the sample 4 times\n  sleep 0.125\nend\nsample :loop_garzul, slice: 4, num_slices: 4, rate: -1      # => play the final quarter backwards\n",
+    "\n# Build a simple beat slicer\nuse_sample_bpm :loop_amen                    # Set the BPM to match the amen break sample\nlive_loop :beat_slicer do\n  n = 8                                      # Specify number of slices\n                                             # (try changing to 2, 4, 6, 16 or 32)\n  s = rand_i n                               # Choose a random slice within range\n  sample :loop_amen, slice: s, num_slices: n # Play the specific part of the sample\n  sleep 1.0/n                                # Sleep for the duration of the slice\nend",
+    "\n# Play with the built-in low pass filter, high pass filter and compressor\nsample :loop_amen, lpf: 80, hpf: 70, compress: 1, pre_amp: 10 # Make the amen break sound punchy.",
+    "\n# Use the cutoff filter envelopes\nsample :loop_garzul, lpf_attack: 8 # Sweep the low pass filter up over 8 beats\nsleep 8\nsample :loop_garzul, hpf_attack: 8 # Sweep the high pass filter down over 8 beats",
+    "\n# Sample stretching\nputs sample_duration :loop_industrial                   # => 0.88347\nputs sample_duration :loop_industrial, beat_stretch: 1  # => 1\nlive_loop :industrial do\n  sample :loop_industrial, beat_stretch: 1              # Stretch the sample to make it 1 beat long\n  sleep 1                                               # This now loops perfectly.\n                                                        # However, note that stretching/shrinking\n                                                        # also modifies the pitch.\nend",
+    "\n# Sample shrinking\nputs sample_duration :loop_garzul                       # => 8\nputs sample_duration :loop_garzul, beat_stretch: 6      # => 6\nlive_loop :garzul do\n  sample :loop_garzul, beat_stretch: 6                  # As :loop_garzul is longer than 6 beats\n                                                        # it is shrunk to fit. This increases the\n                                                        # pitch.\n  sleep 6\nend",
+    "\n# Sample stretching matches the BPM\nuse_bpm 30                                              # Set the BPM to 30\nputs sample_duration :loop_garzul                       # => 4.0 (at 30 BPM the sample lasts for 4 beats)\nputs sample_duration :loop_garzul, beat_stretch: 6      # => 6.0\nlive_loop :garzul do\n  sample :loop_garzul, beat_stretch: 6                  # The sample is stretched to match 6 beats at 30 BPM\n  sleep 6\nend",
+    "\n# External samples\nsample \"/path/to/sample.wav\"                          # Play any Wav, Aif, Ogg, Oga, or FLAC sample on your computer\n                                                        # by simply passing a string representing the full\n                                                        # path",
+    "\n# Sample pack filtering\ndir = \"/path/to/dir/of/samples\"                       # You can easily work with a directory of samples\nsample dir                                              # Play the first sample in the directory\n                                                        # (it is sorted alphabetically)\nsample dir, 1                                           # Play the second sample in the directory\nsample dir, 99                                          # Play the 100th sample in the directory, or if there\n                                                        # are fewer, treat the directory like a ring and keep\n                                                        # wrapping the index round until a sample is found.\n                                                        # For example, if there are 90 samples, the 10th sample\n                                                        # is played (index 9).\nsample dir, \"120\"                                     # Play the first sample in the directory that contains\n                                                        # the substring \"120\".\n                                                        # For example, this may be \"beat1_120_rave.wav\"\nsample dir, \"120\", 1                                  # Play the second sample in the directory that contains\n                                                        # the substring \"120\".\n                                                        # For example, this may be \"beat2_120_rave.wav\"\nsample dir, /beat[0-9]/                                 # Play the first sample in the directory that matches\n                                                        # the regular expression /beat[0-9]/.\n                                                        # For example, this may be \"beat0_100_trance.wav\"\n                                                        # You may use the full power of Ruby's regular expression\n                                                        # system here: http://ruby-doc.org/core-2.1.1/Regexp.html\nsample dir, /beat[0-9]0/, \"100\"                       # Play the first sample in the directory that both matches\n                                                        # the regular expression /beat[0-9]0/ and contains the\n                                                        # the substring \"100\".\n                                                        # For example, this may be \"beat10_100_rave.wav\"",
+    "\n# Filtering built-in samples\n                                                        # If you don't pass a directory source, you can filter over\n                                                        # the built-in samples.\nsample \"tabla_\"                                       # Play the first built-in sample that contains the substring\n                                                        # \"tabla\"\nsample \"tabla_\", 2                                    # Play the third built-in sample that contains the substring\n                                                        # \"tabla\"",
+    "\n# Play with whole directories of samples\nload_samples \"tabla_\"                                 # You may pass any of the source/filter options to load_samples\n                                                        # to load all matching samples. This will load all the built-in\n                                                        # samples containing the substring \"tabla_\"\nlive_loop :tabla do\n  sample \"tabla_\", tick                               # Treat the matching samples as a ring and tick through them\n  sleep 0.125\nend",
+    "\n# Specify multiple sources\ndir1 = \"/path/to/sample/directory\"\ndir2 = \"/path/to/other/sample/directory\"\nsample dir1, dir2, \"foo\"                              # Match the first sample that contains the string \"foo\" out of\n                                                        # all the samples in dir1 and dir2 combined.\n                                                        # Note that the sources must be listed before any filters.",
+    "\n# List contents recursively\ndir = \"/path/to/sample/directory\"                     # By default the list of all top-level samples within the directory\n                                                        # is considered.\ndir_recursive = \"/path/to/sample/directory/**\"        # However, if you finish your directory string with ** then if that\n                                                        # directory contains other directories then the samples within the\n                                                        # subdirectories and their subsubdirectories in turn are considered.\nsample dir, 0                                           # Play the first top-level sample in the directory\nsample dir_recursive, 0                                 # Play the first sample found after combining all samples found in\n                                                        # the directory and all directories within it recursively.\n                                                        # Note that if there are many sub directories this may take some time\n                                                        # to execute. However, the result is cached so subsequent calls will\n                                                        # be fast.",
+    "\n# Bespoke filters\nfilter = lambda do |candidates|                         # If the built-in String, Regexp and index filters are not sufficient\n  [candidates.choose]                                   # you may write your own. They need to be a function which takes a list\nend                                                     # of paths to samples and return a list of samples. This one returns a\n                                                        # list of a single randomly selected sample.\n8.times do\n  sample \"drum_\", filter                              # Play 8 randomly selected samples from the built-in sample set that also\n  sleep 0.25                                            # contain the substring \"drum_\"\nend",
+    "\n# Basic Onset Detection\n\nsample :loop_tabla, start: 0, finish: 0.00763           # If you know the right start: and finish: values, you can extract a\n                                                        # single drum hit from a longer sample. However, finding these values\n                                                        # can be very time consuming.\nsleep 1\n                                                        # Instead of specifying the start: and finish: values manually you can\n                                                        # use the onset: option to find them for you using an integer index.\nsample :loop_tabla, onset: 0                            # onset: 0 will set the start: and finish: values so that the first\n                                                        # percussive sound (something that shifts from quiet to loud quickly)\n                                                        # is picked out.\nsleep 1\n\nsample :loop_tabla, onset: 1                            # We can easily find the second percussive sound in the sample with\n                                                        # onset: 1",
+    "\n\n# Ticking through onsets\n\n                                                        # The onsets are actually a ring so the index will wrap around. This\n                                                        # means that if there are only 8 onsets in a sample, specifying an\n                                                        # onset of 100 will still return one of the 8 onsets. This means we\n                                                        # can use tick to work through each onset in sequence. This allows us\n                                                        # to redefine the rhythm and tempo of a sample\n\n\nlive_loop :tabla do\n  use_bpm 50                                            # We can choose our own BPM here - it doesn't need to match the sample\n  sample :loop_tabla, onset: tick                       # tick through each onset in sequence\n  sleep [0.125, 0.25].choose                            # randomly choose a delay between onset triggers\nend\n",
+    "\n# Random Onset Triggering\n                                                        # We can easily pick a random onset using the pick fn\nuse_bpm 50\nlive_loop :tabla do\n  sample :loop_tabla, onset: pick                       # Each time round the live loop we now trigger a random onset\n  sleep [0.125, 0.25].choose                            # creating an infinite stream of randomly selected drums\nend\n\n\n        ",
+    "\n# Repeatable Random Onsets\n                                                        # Instead of an infinite stream of choices, we can combine iteration\n                                                        # and use_random_seed to create repeatable riffs:\nlive_loop :tabla do\n  use_random_seed 30000                                 # every 8 times, reset the random seed, this resets the riff\n  8.times do\n    sample :loop_tabla, onset: pick\n    sleep [0.125, 0.25].choose\n  end\nend\n\n",
+    "\n#  Random Onset Duration\n                                                            # Each onset has a variable length (determined by the sample contents).\n                                                            # Therefore, if you wish to ensure each onset has a specific length it\n                                                            # is necessary to use the sample's amplitude envelope.\n                                                            # As the sample's envelope automatically changes the sustain: value to\n                                                            # match the duration - you also need to override this with a value of 0.\nlive_loop :tabla do\n  sample :loop_tabla, onset: pick, sustain: 0, release: 0.1 # Each drum onset will now be no longer than 0.1. Note that the envelope\n                                                            # for a sample only determines the maximum duration of a sample trigger.\n                                                            # If the actual audible duration of the onset is smaller than 0.1 then\n                                                            # it will *not* be extended.\n  sleep [0.125, 0.25].choose\nend\n\n",
+    "\n# Onset lambdas\n\n                                                        # The onset index can be a lambda as well as an integer. If a lambda is\n                                                        # given, it will be passed a ring of all of the onsets as an argument.\n                                                        # This will be a ring of maps:\n\nl = lambda {|c| puts c ; c[0]}                          # define a lambda which accepts a single argument, prints it and\n                                                        # returns the first value. This particular example is essentially\n                                                        # the same as using onset: 0 with the side effect of also printing out\n                                                        # the full ring of onsets:\n\nsample :loop_tabla, onset: l                            # (ring {:start=>0.0, :finish=>0.015110842894865981, :index=>0}, {:start=>0.015110842894865981, :finish=>0.030374580804422135, :index=>1}...)\n\n                                                        # We are therefore free to define this lambda to do anything we want.\n                                                        # This gives us very powerful control over the choice of onset. It is\n                                                        # unlikely you will use this frequently, but it is a powerful tool\n                                                        # that's there when you need it.\n\n",
+    "\nsample :loop_tabla, onset: 1                                         # Plays the 2nd onset (the first onset would have index 0)\n\n                                                                     # Will override opts with: {start: 0.0151, finish: 0.0304}\n                                                                     # (these values are specific to the :loop_tabla sample and\n                                                                     # will vary for different samples)\n\n",
+    "\nsample :loop_tabla, onset: 1, slice: 0, num_slices: 1                # Plays the 2nd onset. This behaves the same as not specifying\n                                                                     # a slice as we select the first of one slices.\n\n                                                                     # Will override opts with: {start: 0.0151, finish: 0.0304}\n                                                                     # (these values are specific to the :loop_tabla sample and\n                                                                     # will vary for different samples)\n\n",
+    "\nsample :loop_tabla, onset: 1, slice: 0, num_slices: 2                # This plays the first half of the 2nd onset.\n                                                                     # This is because  we split that onset into two slices and\n                                                                     # play just the first slice (with index 0).\n\n                                                                     # Will override opts with: {start: 0.0151, finish: 0.0227}\n                                                                     # (these values are specific to the :loop_tabla sample and\n                                                                     # will vary for different samples)\n",
+    "\nsample :loop_tabla, onset: 1, slice: 0, num_slices: 4                # This plays the first quarter of the 2nd onset.\n                                                                     # This is because we split that onset into four slices and\n                                                                     # play just the first slice (with index 0).\n\n                                                                     # Will override opts with: {start: 0.0151, finish: 0.0189}\n                                                                     # (these values are specific to the :loop_tabla sample and\n                                                                     # will vary for different samples)\n\nsample :loop_tabla, onset: 1, slice: 0, num_slices: 4, finish: 0.5   # Will play the first 1/8th of the 2nd onset.\n                                                                     # This is because we split that specific onset into 4 slices\n                                                                     # and then only play the first half of the first slice.\n\n                                                                     # Will override opts with: {start: 0.0151, finish: 0.017}\n                                                                     # (these values are specific to the :loop_tabla sample and\n                                                                     # will vary for different samples)\n\nsample :loop_tabla, onset: 1, slice: 0, num_slices: 4, finish: 0.0, start: 0.5   # Will play the first 1/8th of the 2nd onset backwards..\n                                                                                 # This is because we split that specific onset into 4 slices\n                                                                                 # and then only play from the first half of the first slice\n                                                                                 # back to the beginning.\n\n                                                                                 # Will override opts with: {start: 0.017, finish: 0.0151}\n                                                                                 # (these values are specific to the :loop_tabla sample and\n                                                                                 # will vary for different samples)\n"
+   ]
+  },
+  {
+   "name": "live_loop",
+   "summary": "A loop for live coding",
+   "doc": "Loop the do/end block forever. However, unlike a basic loop, a live_loop has two special properties. Firstly it runs in a thread - so you can have any number of live loops running at the same time (concurrently). Secondly, you can change the behaviour of a live loop whilst it is still running without needing to stop it. Live loops are therefore the secret to live coding with Sonic Pi.\n\nAs live loops are excecuted within a named in_thread, they behave similarly. See the in_thread documentation for all the details. However, it's worth mentioning a few important points here. Firstly, only one live loop with a given name can run at any one time. Therefore, if you define two or more `live_loop`s called `:foo` only one will be running. Another important aspect of `live_loop`s is that they manage their own thread locals set with the `use_*` and `with_*` fns. This means that each `live_loop` can have its own separate default synth, BPM and sample defaults. When a `live_loop` is *first* created, it inherits the thread locals from the parent thread, but once it has started, the only way to change them is by re-defining the do/end body of the `live_loop`. See the examples below for details. Finally, as mentioned above, provided their names are different, you may have many `live_loop`s executing at once.\n\nA typical way of live coding with live loops is to define a number of them in a buffer, hit Run to start them and then to modify their do/end blocks and then hit Run again. This will not create any more thread, but instead just modify the behaviour of the existing threads. The changes will *not* happen immediately. Instead, they will only happen the next time round the loop. This is because the behaviour of each live loop is implemented with a standard function. When a live loop is updated, the function definition is also updated. Each time round the live loop, the function is called, so the new behviour is only observed next time round the loop.\n\nAlso sends a `cue` with the same name each time the `live_loop` repeats. This may be used to `sync` with other threads and `live_loop`s.\n\nIf the `live_loop` block is given a parameter, this is given the result of the last run of the loop (with initial value either being `0` or an init arg). This allows you to 'thread' values across loops.\n\nFinally, it is possible to delay the initial trigger of the live_loop on creation with both the `delay:` and `sync:` opts. See their respective docstrings. If both `delay:` and `sync:` are specified, on initial live_loop creation first the delay will be honoured and then the sync.\n",
+   "introduced": "v2.1",
+   "accepts_block": true,
+   "args": [
+    [
+     "name",
+     "symbol"
+    ]
+   ],
+   "opts": {
+    "init": "initial value for optional block arg",
+    "auto_cue": "enable or disable automatic cue (default is true)",
+    "delay": "Initial delay in beats before the live_loop starts. Default is 0.",
+    "sync": "Initial sync symbol. Will sync with this symbol before the live_loop starts.",
+    "sync_bpm": "Initial sync symbol. Will sync with this symbol before the live_loop starts. Live loop will also inherit the BPM of the thread which cued the symbol.",
+    "seed": "override initial random generator seed before starting loop."
+   },
+   "examples": [
+    "\n## Define and start a simple live loop\n\nlive_loop :ping do  # Create a live loop called :ping\n  sample :elec_ping # This live loops plays the :elec_ping sample\n  sleep 1           # Then sleeps for 1 beat before repeating\nend\n  ",
+    "\n## Every live loop must sleep or sync\n\nlive_loop :ping do  # Create a live loop called :ping\n  sample :elec_ping # This live loops plays the :elec_ping sample\n                    # However, because the do/end lock of the live loop does not\n                    # contain any calls to sleep or sync, the live loop stops at\n                    # the end of the first loop with a 'Did not sleep' error.\nend",
+    "\n## Multiple live loops will play at the same time\nlive_loop :foo do  # Start a live loop called :foo\n  play 70\n  sleep 1\nend\n\nlive_loop :bar do  # Start another live loop called :bar\n  sample :bd_haus  # Both :foo and :bar will be playing\n  sleep 0.5        # at the same time.\nend\n",
+    "\n## Live loops inherit external use_* thread locals\nuse_bpm 30\nlive_loop :foo do\n  play 70           # live loop :foo now has a BPM of 30\n  sleep 1           # This sleep will be for 2 seconds\nend\n",
+    "\n## Live loops can have their own thread locals\nlive_loop :foo do\n  use_bpm 30       # Set the BPM of live loop :foo to 30\n  play 70\n  sleep 1          # This sleep will be for 2 seconds\nend\n\nlive_loop :bar do\n  use_bpm 120      # Set the BPM of live loop :bar to 120\n  play 82\n  sleep 1          # This sleep will be for 0.5 seconds\nend\n",
+    "\n## Live loops can pass values between iterations\nlive_loop :foo do |a|  # pass a param (a) to the block (inits to 0)\n  puts a               # prints out all the integers\n  sleep 1\n  a += 1               # increment a by 1 (last value is passed back into the loop)\nend\n  ",
+    "\n## Live loop names must be unique\nlive_loop :foo do  # Start a live loop called :foo\n  play 70\n  sleep 1\nend\n\nlive_loop :foo do  # Attempt to start another also called :foo\n  sample :bd_haus  # With a different do/end block\n  sleep 0.5        # This will not start another live loop\n                   # but instead replace the behaviour of the first.\nend                # There will only be one live loop running playing\n                   # The bass drum\n",
+    "\n## You can sync multiple live loops together\nlive_loop :foo, sync: :bar do # Wait for a :bar cue event before starting :foo\n play 70                      # Live loop :foo is therefore blocked and does\n sleep 1                      # not make a sound initially\nend\n\nsleep 4                       # Wait for 4 beats\n\nlive_loop :bar do             # Start a live loop called :foo which will emit a :bar\n  sample :bd_haus             # cue message therefore releasing the :foo live loop.\n  sleep 0.5                   # Live loop :foo therefore starts and also inherits the\nend                           # logical time of live loop :bar.\n\n                              # This pattern is also useful to re-sync live loops after\n                              # errors are made. For example, when modifying live loop :foo\n                              # it is possible to introduce a runtime error which will stop\n                              # :foo but not :bar (as they are separate, isolated threads).\n                              # Once the error has been fixed and the code is re-run, :foo\n                              # will automatically wait for :bar to loop round and restart\n                              # in sync with the correct virtual clock."
+   ]
+  },
+  {
+   "name": "sleep",
+   "summary": "Wait for beat duration",
+   "doc": "Wait for a number of beats before triggering the next command. Beats are converted to seconds by scaling to the current bpm setting.",
+   "introduced": "v2.0",
+   "accepts_block": false,
+   "args": [
+    [
+     "beats",
+     "number"
+    ]
+   ],
+   "opts": {},
+   "examples": [
+    "\n  # Without calls to sleep, all sounds would happen at once:\n\n  play 50  # This is actually a chord with all notes played simultaneously\n  play 55\n  play 62\n\n  sleep 1  # Create a gap, to allow a moment's pause for reflection...\n\n  play 50  # Let's try the chord again, but this time with sleeps:\n  sleep 0.5 # With the sleeps, we turn a chord into an arpeggio\n  play 55\n  sleep 0.5\n  play 62",
+    "\n  # The amount of time sleep pauses for is scaled to match the current bpm. The default bpm is 60. Let's double it:\n\n  use_bpm 120\n  play 50\n  sleep 1 # This actually sleeps for 0.5 seconds as we're now at double speed\n  play 55\n  sleep 1\n  play 62\n\n  # Let's go down to half speed:\n\n  use_bpm 30\n  play 50\n  sleep 1 # This now sleeps for 2 seconds as we're now at half speed.\n  play 55\n  sleep 1\n  play 62\n  "
+   ]
+  }
+ ],
+ "vec_fns": [
+  "octs",
+  "midi_notes",
+  "note_range",
+  "scale",
+  "chord_degree",
+  "chord",
+  "chord_invert",
+  "sample_paths",
+  "sample_names",
+  "bools",
+  "stretch",
+  "knit",
+  "spread",
+  "range",
+  "line",
+  "halves",
+  "doubles",
+  "vector",
+  "ring",
+  "ramp"
+ ],
+ "warnings": []
+}

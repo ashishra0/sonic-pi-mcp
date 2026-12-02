@@ -1,0 +1,42 @@
+[package]
+name = "sonic-pi-mcp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A reliable MCP server for Sonic Pi: run, stop and debug live music code from AI agents"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ashishra0/sonic-pi-mcp"
+homepage = "https://github.com/ashishra0/sonic-pi-mcp"
+documentation = "https://docs.rs/sonic-pi-mcp"
+readme = "README.md"
+include = ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "CHANGELOG.md", "LICENSE-*"]
+keywords = ["mcp", "sonic-pi", "music", "osc", "live-coding"]
+categories = ["command-line-utilities", "multimedia::audio"]
+
+[[bin]]
+name = "sonic-pi-mcp"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+hound = "3"
+# default features off: drops chrono (RUSTSEC-2026-0543) and pieces we don't use
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-io", "macros", "schemars"] }
+rosc = "0.11"
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = "0.6"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-std", "io-util", "process", "fs"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true

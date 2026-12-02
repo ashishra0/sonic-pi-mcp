@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ashishra0/sonic-pi-mcp",
+  "title": "Sonic Pi",
+  "description": "Run, change, stop, debug and record live Sonic Pi music from AI agents, with confirmed execution.",
+  "repository": {"url": "https://github.com/ashishra0/sonic-pi-mcp", "source": "github"},
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "cargo",
+      "identifier": "sonic-pi-mcp",
+      "version": "0.1.0",
+      "transport": {"type": "stdio"},
+      "packageArguments": [{"type": "positional", "value": "serve"}]
+    }
+  ]
+}
