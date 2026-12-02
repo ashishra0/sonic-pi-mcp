@@ -133,26 +133,28 @@ pub fn check(code: &str, cat: &Catalog) -> Vec<Finding> {
 
         for f in ["use_synth", "with_synth", "synth"] {
             for p in ident_positions(line, f) {
-                if let Some(s) = leading_symbol(&line[p + f.len()..]) {
-                    if !external && !synths.contains(&s) {
-                        push("unknown_synth", s, "synth", &synths);
-                    }
+                if let Some(s) = leading_symbol(&line[p + f.len()..])
+                    && !external
+                    && !synths.contains(&s)
+                {
+                    push("unknown_synth", s, "synth", &synths);
                 }
             }
         }
         for p in ident_positions(line, "with_fx") {
-            if let Some(s) = leading_symbol(&line[p + "with_fx".len()..]) {
-                if !external && !fx.contains(&s) {
-                    push("unknown_effect", s, "effect (FX)", &fx);
-                }
+            if let Some(s) = leading_symbol(&line[p + "with_fx".len()..])
+                && !external
+                && !fx.contains(&s)
+            {
+                push("unknown_effect", s, "effect (FX)", &fx);
             }
         }
         for p in ident_positions(line, "sample") {
-            if let Some(s) = leading_symbol(&line[p + "sample".len()..]) {
-                if !cat.has_sample(s) {
-                    let all: Vec<&str> = cat.all_sample_names().collect();
-                    push("unknown_sample", s, "built-in sample", &all);
-                }
+            if let Some(s) = leading_symbol(&line[p + "sample".len()..])
+                && !cat.has_sample(s)
+            {
+                let all: Vec<&str> = cat.all_sample_names().collect();
+                push("unknown_sample", s, "built-in sample", &all);
             }
         }
         for (f, table, what) in [
@@ -160,20 +162,20 @@ pub fn check(code: &str, cat: &Catalog) -> Vec<Finding> {
             ("chord", &cat.chords, "chord"),
         ] {
             for p in ident_positions(line, f) {
-                if let Some(s) = second_symbol(&line[p + f.len()..]) {
-                    if !table.contains_key(s) {
-                        let known: Vec<&str> = table.keys().map(String::as_str).collect();
-                        push(
-                            if f == "scale" {
-                                "unknown_scale"
-                            } else {
-                                "unknown_chord"
-                            },
-                            s,
-                            what,
-                            &known,
-                        );
-                    }
+                if let Some(s) = second_symbol(&line[p + f.len()..])
+                    && !table.contains_key(s)
+                {
+                    let known: Vec<&str> = table.keys().map(String::as_str).collect();
+                    push(
+                        if f == "scale" {
+                            "unknown_scale"
+                        } else {
+                            "unknown_chord"
+                        },
+                        s,
+                        what,
+                        &known,
+                    );
                 }
             }
         }

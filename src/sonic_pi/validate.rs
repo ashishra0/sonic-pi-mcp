@@ -153,13 +153,13 @@ pub fn amplitude_warnings(code: &str) -> Vec<String> {
                 .take_while(|c| c.is_ascii_digit() || matches!(c, '.' | '_' | 'e' | 'E'))
                 .filter(|c| *c != '_')
                 .collect();
-            if let Ok(v) = num.parse::<f64>() {
-                if v > LOUD_AMP {
-                    out.push(format!(
-                        "line {}: amp: {v} is loud (default 1, values above {LOUD_AMP} risk clipping and hearing damage)",
-                        i + 1
-                    ));
-                }
+            if let Ok(v) = num.parse::<f64>()
+                && v > LOUD_AMP
+            {
+                out.push(format!(
+                    "line {}: amp: {v} is loud (default 1, values above {LOUD_AMP} risk clipping and hearing damage)",
+                    i + 1
+                ));
             }
         }
     }

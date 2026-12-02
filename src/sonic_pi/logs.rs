@@ -106,35 +106,36 @@ pub fn parse_entries(text: &str) -> Vec<LogEntry> {
             continue;
         }
 
-        if let Some(header) = body.strip_prefix("[ruby-error] ") {
-            if !header.starts_with(' ') && header.contains(" job=") {
-                let kind = if header.starts_with("SyntaxError") {
-                    EntryKind::SyntaxError
-                } else {
-                    EntryKind::RuntimeError
-                };
-                let line = header
-                    .split_once(" line=")
-                    .and_then(|(_, r)| r.split(|c: char| !c.is_ascii_digit()).next())
-                    .and_then(|n| n.parse().ok());
-                let message = header
-                    .split_once(": ")
-                    .map(|(_, m)| m)
-                    .unwrap_or(header)
-                    .trim()
-                    .to_string();
-                entries.push(LogEntry {
-                    time: time.into(),
-                    kind,
-                    message,
-                    details: vec![],
-                    workspace: None,
-                    line,
-                    thread: None,
-                });
-                open = Some((entries.len() - 1, time_ms(time)));
-                continue;
-            }
+        if let Some(header) = body.strip_prefix("[ruby-error] ")
+            && !header.starts_with(' ')
+            && header.contains(" job=")
+        {
+            let kind = if header.starts_with("SyntaxError") {
+                EntryKind::SyntaxError
+            } else {
+                EntryKind::RuntimeError
+            };
+            let line = header
+                .split_once(" line=")
+                .and_then(|(_, r)| r.split(|c: char| !c.is_ascii_digit()).next())
+                .and_then(|n| n.parse().ok());
+            let message = header
+                .split_once(": ")
+                .map(|(_, m)| m)
+                .unwrap_or(header)
+                .trim()
+                .to_string();
+            entries.push(LogEntry {
+                time: time.into(),
+                kind,
+                message,
+                details: vec![],
+                workspace: None,
+                line,
+                thread: None,
+            });
+            open = Some((entries.len() - 1, time_ms(time)));
+            continue;
         }
 
         // Continuation of the open error block: same timestamp, not a stack frame.

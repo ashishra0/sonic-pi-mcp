@@ -366,20 +366,20 @@ impl Knowledge {
             .unwrap_or_default();
 
         let mut cache = self.cache.lock().await;
-        if let Some((v, c)) = cache.as_ref() {
-            if *v == version {
-                return Ok(c.clone());
-            }
+        if let Some((v, c)) = cache.as_ref()
+            && *v == version
+        {
+            return Ok(c.clone());
         }
         if let Some((v, at, e)) = self
             .failed
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .as_ref()
+            && *v == version
+            && at.elapsed() < RETRY_FAILED_AFTER
         {
-            if *v == version && at.elapsed() < RETRY_FAILED_AFTER {
-                return Err(e.clone());
-            }
+            return Err(e.clone());
         }
         let mut catalog = match extract(&ruby, &root.join("app/server/ruby")).await {
             Ok(c) => c,

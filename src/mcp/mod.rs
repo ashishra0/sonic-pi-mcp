@@ -1118,18 +1118,19 @@ impl ServerHandler for SonicPiServer {
     ) -> Result<rmcp::model::CallToolResponse, ErrorData> {
         let tcc = rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
         let response = self.tool_router.call(tcc).await?;
-        if let rmcp::model::CallToolResponse::Complete(r) = &response {
-            if r.is_error == Some(true) && r.structured_content.is_none() {
-                let text = serde_json::to_value(&r.content)
-                    .ok()
-                    .and_then(|v| v[0]["text"].as_str().map(str::to_string))
-                    .unwrap_or_else(|| "invalid arguments".into());
-                return Ok(failure(
-                    &Error::new(ErrorCode::InvalidInput, text)
-                        .with_hint("check the arguments against the tool's input schema"),
-                )
-                .into());
-            }
+        if let rmcp::model::CallToolResponse::Complete(r) = &response
+            && r.is_error == Some(true)
+            && r.structured_content.is_none()
+        {
+            let text = serde_json::to_value(&r.content)
+                .ok()
+                .and_then(|v| v[0]["text"].as_str().map(str::to_string))
+                .unwrap_or_else(|| "invalid arguments".into());
+            return Ok(failure(
+                &Error::new(ErrorCode::InvalidInput, text)
+                    .with_hint("check the arguments against the tool's input schema"),
+            )
+            .into());
         }
         Ok(response)
     }

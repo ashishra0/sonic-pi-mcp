@@ -596,18 +596,18 @@ impl Inner {
                 "orphaned recording {} is not growing; not stopping the engine",
                 file.path.display()
             );
-        } else if let Ok(ep) = self.sp.connection().ensure_ready().await {
-            if let Some(p) = ep.engine_port {
-                port = p;
-                // Stop it only if the engine says it is recording *this* file.
-                if let Ok(r) = engine::record_stop(p).await {
-                    engine_gone = !(r.ok && r.message == file.path.display().to_string());
-                    if r.ok && engine_gone {
-                        tracing::warn!(
-                            "stopped an unrelated engine recording during orphan recovery: {}",
-                            r.message
-                        );
-                    }
+        } else if let Ok(ep) = self.sp.connection().ensure_ready().await
+            && let Some(p) = ep.engine_port
+        {
+            port = p;
+            // Stop it only if the engine says it is recording *this* file.
+            if let Ok(r) = engine::record_stop(p).await {
+                engine_gone = !(r.ok && r.message == file.path.display().to_string());
+                if r.ok && engine_gone {
+                    tracing::warn!(
+                        "stopped an unrelated engine recording during orphan recovery: {}",
+                        r.message
+                    );
                 }
             }
         }

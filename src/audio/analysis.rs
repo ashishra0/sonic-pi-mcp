@@ -247,7 +247,7 @@ pub fn analyse_samples(x: &[f32], sr: u32, channels: u16, duration_s: f64) -> An
         ("brilliance", 6000.0, 20000.0),
     ];
     let mut power = vec![0.0f64; N / 2];
-    let frames: Vec<&[f32]> = x.chunks_exact(N).collect();
+    let frames: Vec<&[f32]> = x.as_chunks::<N>().0.iter().map(|c| c.as_slice()).collect();
     let step = (frames.len() / 200).max(1);
     for f in frames.iter().step_by(step) {
         for (p, m) in power.iter_mut().zip(spectrum(f)) {
@@ -283,7 +283,7 @@ pub fn analyse_samples(x: &[f32], sr: u32, channels: u16, duration_s: f64) -> An
     const H: usize = 1024;
     let mut flux = Vec::new();
     let mut prev: Option<Vec<f64>> = None;
-    for f in x.chunks_exact(H) {
+    for f in x.as_chunks::<H>().0 {
         let s = spectrum(f);
         let v = prev.as_ref().map_or(0.0, |p| {
             s.iter().zip(p).map(|(a, b)| (a - b).max(0.0)).sum()
@@ -343,9 +343,9 @@ pub fn analyse_samples(x: &[f32], sr: u32, channels: u16, duration_s: f64) -> An
     };
 
     // Pitch of the loudest 4096-sample frame.
-    let loudest = x.chunks_exact(N).max_by(|a, b| {
+    let loudest = x.as_chunks::<N>().0.iter().max_by(|a, b| {
         let e = |f: &[f32]| f.iter().map(|&v| f64::from(v).powi(2)).sum::<f64>();
-        e(a).total_cmp(&e(b))
+        e(a.as_slice()).total_cmp(&e(b.as_slice()))
     });
     let (pitch_hz, pitch_note, pitch_confidence) = match loudest.and_then(|f| pitch(f, srf)) {
         Some((hz, c)) if c > 0.8 => (Some(round(hz, 1)), Some(note_name(hz)), round(c, 2)),

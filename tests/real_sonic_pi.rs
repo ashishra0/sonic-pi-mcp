@@ -299,17 +299,17 @@ fn event_listener() -> (u16, Events, Instant) {
     std::thread::spawn(move || {
         let mut buf = [0u8; 2048];
         while let Ok(n) = sock.recv(&mut buf) {
-            if let Ok((_, rosc::OscPacket::Message(m))) = rosc::decoder::decode_udp(&buf[..n]) {
-                if let Some(rosc::OscType::String(name)) = m.args.first() {
-                    // `name`, or `name:value` when an int value follows.
-                    let label = match m.args.get(1) {
-                        Some(rosc::OscType::Int(v)) => format!("{name}:{v}"),
-                        _ => name.clone(),
-                    };
-                    ev.lock()
-                        .unwrap()
-                        .push((label, start.elapsed().as_secs_f64()));
-                }
+            if let Ok((_, rosc::OscPacket::Message(m))) = rosc::decoder::decode_udp(&buf[..n])
+                && let Some(rosc::OscType::String(name)) = m.args.first()
+            {
+                // `name`, or `name:value` when an int value follows.
+                let label = match m.args.get(1) {
+                    Some(rosc::OscType::Int(v)) => format!("{name}:{v}"),
+                    _ => name.clone(),
+                };
+                ev.lock()
+                    .unwrap()
+                    .push((label, start.elapsed().as_secs_f64()));
             }
         }
     });

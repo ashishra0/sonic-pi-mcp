@@ -6,7 +6,6 @@ rust-version = "1.89"
 description = "A reliable MCP server for Sonic Pi: run, stop and debug live music code from AI agents"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ashishra0/sonic-pi-mcp"
-homepage = "https://github.com/ashishra0/sonic-pi-mcp"
 documentation = "https://docs.rs/sonic-pi-mcp"
 readme = "README.md"
 include = ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "CHANGELOG.md", "LICENSE-*"]

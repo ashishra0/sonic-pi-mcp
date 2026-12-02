@@ -307,10 +307,10 @@ async fn run_code(socket: Arc<UdpSocket>, rt: Arc<Runtime>, code: String, ws: St
         }
     }
     // Like Sonic Pi 5: recording_save writes the recorded main mix as a 24-bit WAV.
-    if let Some(rest) = code.split_once("recording_save '").map(|(_, r)| r) {
-        if let Some(path) = rest.split('\'').next() {
-            write_test_wav(std::path::Path::new(path));
-        }
+    if let Some(rest) = code.split_once("recording_save '").map(|(_, r)| r)
+        && let Some(path) = rest.split('\'').next()
+    {
+        write_test_wav(std::path::Path::new(path));
     }
     if code.contains("SIM_DROP") {
         return;

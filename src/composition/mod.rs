@@ -350,19 +350,18 @@ impl Studio {
         beats_per_bar: u32,
     ) -> Result<OpReport> {
         let comp = Composition::new(name, bpm, root, mode, beats_per_bar)?;
-        if let Ok(cat) = self.sp.knowledge().catalog().await {
-            if !cat.scales.contains_key(&comp.mode) {
-                let s =
-                    crate::knowledge::suggest(&comp.mode, cat.scales.keys().map(String::as_str));
-                return Err(Error::new(
-                    ErrorCode::InvalidInput,
-                    format!("unknown scale `{}`", comp.mode),
-                )
-                .with_hint(format!(
-                    "did you mean: {}? (list_catalog kind=scales)",
-                    s.join(", ")
-                )));
-            }
+        if let Ok(cat) = self.sp.knowledge().catalog().await
+            && !cat.scales.contains_key(&comp.mode)
+        {
+            let s = crate::knowledge::suggest(&comp.mode, cat.scales.keys().map(String::as_str));
+            return Err(Error::new(
+                ErrorCode::InvalidInput,
+                format!("unknown scale `{}`", comp.mode),
+            )
+            .with_hint(format!(
+                "did you mean: {}? (list_catalog kind=scales)",
+                s.join(", ")
+            )));
         }
         let mut guard = self.session.lock().await;
         let mut warnings = Vec::new();
