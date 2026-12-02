@@ -45,14 +45,24 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # Simulator-based; the real Sonic Pi suite is #[ignore]d (needs Sonic Pi and audio).
-      - run: cargo test --locked --all-features
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --locked --all-features 2>&1 | tee test.log
+      - name: Surface test failures as an annotation
+        if: failure()
+        shell: bash
+        run: |
+          msg=$(grep -E "panicked at|^---- |FAILED|^failures:|assertion|left:|right:" -A4 test.log | head -80 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+          echo "::error title=Test failures::${msg}"
       - run: cargo build --locked --release
 
   msrv:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.85
+      - uses: dtolnay/rust-toolchain@1.89
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --all-targets
 

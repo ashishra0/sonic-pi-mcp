@@ -35,7 +35,7 @@ mcp-name: io.github.ashishra0/sonic-pi-mcp
 ## Install
 
 ```sh
-cargo install sonic-pi-mcp --locked      # from crates.io (Rust 1.85+)
+cargo install sonic-pi-mcp --locked      # from crates.io (Rust 1.89+)
 sonic-pi-mcp doctor                      # check everything (start Sonic Pi first)
 ```
 
