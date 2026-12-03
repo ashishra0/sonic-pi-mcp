@@ -87,9 +87,7 @@ async fn watchdog_enforces_max_seconds() {
     assert_eq!(s.state, State::Completed);
     assert_eq!(s.stop_reason.as_deref(), Some("max_seconds reached"));
     assert!(!sim.is_recording());
-    // Audio written in that second depends on the simulator's pace on slow CI runners; what
-    // matters here is that the watchdog ended the take at max_seconds (state and reason above).
-    assert!((0.5..1.8).contains(&s.seconds), "{}", s.seconds);
+    assert!((0.8..1.8).contains(&s.seconds), "{}", s.seconds);
 }
 
 #[tokio::test]

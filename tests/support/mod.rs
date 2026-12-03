@@ -494,12 +494,21 @@ async fn serve_engine(
                         } else {
                             let p = path.clone();
                             let writer = tokio::spawn(async move {
+                                // Real-time like the engine: write every 50 ms chunk that wall-clock
+                                // time says is due, so coarse timers (Windows: ~15.6 ms ticks, busy
+                                // CI runners) don't make the simulated recording fall behind.
                                 // Bounded: 1 hour of simulated audio at most.
-                                for k in 0..72_000 {
+                                let start = std::time::Instant::now();
+                                let mut k = 0usize;
+                                while k < 72_000 {
                                     tokio::time::sleep(Duration::from_millis(50)).await;
+                                    let due = (start.elapsed().as_millis() / 50) as usize;
                                     let mut f =
                                         std::fs::OpenOptions::new().append(true).open(&p).unwrap();
-                                    f.write_all(&tone_chunk(k)).unwrap();
+                                    while k < due.min(72_000) {
+                                        f.write_all(&tone_chunk(k)).unwrap();
+                                        k += 1;
+                                    }
                                 }
                             });
                             *r = Some(EngineRecording {
