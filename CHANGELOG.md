@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-02
+## [0.1.0] - 2026-12-03
 
 First public release. Verified against Sonic Pi 5.0.0 on macOS (Apple Silicon).
 
